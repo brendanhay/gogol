@@ -36,6 +36,14 @@ source-repository head
   type:     git
   location: git://github.com/brendanhay/gogol.git
 
+flag ram
+  description:
+    Build with crypton 1.1 or later and ram. Without it, gogol uses crypton
+    before 1.1, which is built on memory.
+
+  default:     True
+  manual:      False
+
 library
   default-language:   GHC2021
   hs-source-dirs:     src
@@ -64,14 +72,11 @@ library
     Gogol.Prelude, Gogol.Types, Gogol.Data.Base64, Gogol.Data.JSON, Gogol.Data.Time
 
   build-depends:
-    , aeson               >=0.8   && <2.3
+    , aeson               >=0.8   && <2.4
     , base                >=4.12  && <5
     , bytestring          >=0.9   && <0.14
     , case-insensitive    >=1.2   && <1.3
     , conduit-extra       >=1.1   && <1.4
-    , crypton             >=0.34  && <1.1
-    , crypton-x509        >=1.5   && <1.8
-    , crypton-x509-store  >=1.5   && <1.7
     , directory           >=1.2   && <1.5
     , exceptions          >=0.6   && <0.12
     , filepath            >=1.2   && <1.7
@@ -81,9 +86,22 @@ library
     , http-media          >=0.6   && <0.9
     , http-types          >=0.8.6 && <0.13
     , lens                >=4.4   && <5.4
-    , memory              >=0.8   && <0.19
     , mime-types          >=0.1   && <0.2
     , mtl                 >=2.2   && <2.4
     , resourcet           >=1.1   && <1.4
     , text                >=1.1   && <2.2
     , time                >=1.2   && <2
+
+  if flag(ram)
+    build-depends:
+      , crypton             >=1.1    && <2.4
+      , crypton-x509        >=1.9    && <1.12
+      , crypton-x509-store  >=1.9    && <1.11
+      , ram                 >=0.20.1 && <0.23
+
+  else
+    build-depends:
+      , crypton             >=0.34  && <1.1
+      , crypton-x509        >=1.5   && <1.8
+      , crypton-x509-store  >=1.5   && <1.7
+      , memory              >=0.8   && <0.19
